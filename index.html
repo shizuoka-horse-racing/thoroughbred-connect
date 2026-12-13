@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>競馬リンクゴルフ | 競馬版Wikipediaゴルフゲーム</title>
+  <meta name="description" content="日本語版Wikipediaのリンクを辿って名馬・名レース・関係者を繋ぐ！競馬版Wikipediaゴルフゲーム。最小打数でゴールを目指そう。">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo-area">
+        <span class="logo-icon">🏇</span>
+        <div class="logo-text">
+          <h1>競馬リンクゴルフ</h1>
+          <span class="subtitle">Thoroughbred Wikipedia Golf</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-how-to-play" class="btn-icon" title="遊び方・ルール" aria-label="遊び方">
+          <span class="icon">❓</span> 遊び方
+        </button>
+        <button id="btn-license-info" class="btn-icon" title="データ出典・ライセンス" aria-label="ライセンス">
+          <span class="icon">ℹ️</span> 出典
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- 課題設定パネル（ゲーム未開始時・課題変更時） -->
+    <section id="setup-panel" class="card setup-card">
+      <div class="card-header">
+        <h2>🎯 課題を選択してゲームスタート</h2>
+        <p class="section-desc">スタート記事からゴール記事まで、Wikipedia内のリンクだけを辿って最小打数でのクリアを目指します。</p>
+      </div>
+
+      <!-- モード切り替えタブ -->
+      <div class="tab-nav" role="tablist">
+        <button class="tab-btn active" data-tab="preset" role="tab" aria-selected="true">
+          🏆 プリセット課題
+        </button>
+        <button class="tab-btn" data-tab="random" role="tab" aria-selected="false">
+          🎲 ランダム課題
+        </button>
+        <button class="tab-btn" data-tab="custom" role="tab" aria-selected="false">
+          ✏️ 自由課題
+        </button>
+      </div>
+
+      <!-- プリセット課題タブ -->
+      <div id="tab-preset" class="tab-pane active" role="tabpanel">
+        <div class="difficulty-selector">
+          <label><input type="radio" name="difficulty" value="beginner" checked> 初級</label>
+          <label><input type="radio" name="difficulty" value="intermediate"> 中級</label>
+          <label><input type="radio" name="difficulty" value="advanced"> 上級</label>
+        </div>
+        <div id="preset-list" class="preset-grid">
+          <!-- JSでプリセット課題カードを動的生成 -->
+        </div>
+      </div>
+
+      <!-- ランダム課題タブ -->
+      <div id="tab-random" class="tab-pane" role="tabpanel">
+        <div class="random-box">
+          <p class="random-lead">厳選された競走馬・レース・競馬関係者のプールからランダムにお題を自動選出します。</p>
+          <div class="random-preview">
+            <div class="random-slot">
+              <span class="badge start-badge">START</span>
+              <span id="random-start-text" class="slot-text">???</span>
+            </div>
+            <div class="random-arrow">➔</div>
+            <div class="random-slot">
+              <span class="badge goal-badge">GOAL</span>
+              <span id="random-goal-text" class="slot-text">???</span>
+            </div>
+          </div>
+          <div class="button-group center">
+            <button id="btn-draw-random" class="btn btn-secondary">
+              🎲 お題を再抽選
+            </button>
+            <button id="btn-start-random" class="btn btn-primary btn-large">
+              このお題でスタート！
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 自由課題タブ -->
+      <div id="tab-custom" class="tab-pane" role="tabpanel">
+        <form id="custom-form" class="custom-form" autocomplete="off">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="custom-start-input">
+                <span class="badge start-badge">START</span> スタート記事名
+              </label>
+              <div class="input-wrapper">
+                <input type="text" id="custom-start-input" placeholder="例: ディープインパクト" list="start-suggestions" required>
+                <datalist id="start-suggestions"></datalist>
+                <button type="button" class="btn-clear" data-target="custom-start-input" title="クリア">×</button>
+              </div>
+              <span class="input-hint">日本語版Wikipediaに実在する記事を入力</span>
+            </div>
+
+            <div class="form-swap-btn-wrapper">
+              <button type="button" id="btn-swap-custom" class="btn-swap" title="スタートとゴールを入れ替え">⇄</button>
+            </div>
+
+            <div class="form-group">
+              <label for="custom-goal-input">
+                <span class="badge goal-badge">GOAL</span> ゴール記事名
+              </label>
+              <div class="input-wrapper">
+                <input type="text" id="custom-goal-input" placeholder="例: 武豊" list="goal-suggestions" required>
+                <datalist id="goal-suggestions"></datalist>
+                <button type="button" class="btn-clear" data-target="custom-goal-input" title="クリア">×</button>
+              </div>
+              <span class="input-hint">日本語版Wikipediaに実在する記事を入力</span>
+            </div>
+          </div>
+
+          <div id="custom-validation-msg" class="validation-msg" aria-live="polite"></div>
+
+          <div class="button-group center">
+            <button type="button" id="btn-randomize-custom-inputs" class="btn btn-secondary">
+              🎲 ランダム候補を入力
+            </button>
+            <button type="submit" id="btn-start-custom" class="btn btn-primary btn-large">
+              実在確認してスタート！
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ゲームプレイ画面（進行中） -->
+    <section id="game-panel" class="game-panel hidden">
+      <!-- HUDステータスカード -->
+      <div class="card status-card">
+        <div class="status-top">
+          <div class="target-badges">
+            <div class="target-item start-item">
+              <span class="badge start-badge">START</span>
+              <span id="hud-start-title" class="target-name">-</span>
+            </div>
+            <span class="target-arrow">➔</span>
+            <div class="target-item goal-item">
+              <span class="badge goal-badge">GOAL</span>
+              <span id="hud-goal-title" class="target-name">-</span>
+            </div>
+          </div>
+          <div class="score-display">
+            <span class="score-label">現在の打数</span>
+            <div class="score-value">
+              <span id="hud-strokes">0</span>
+              <span class="score-unit">打</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 現在地表示 -->
+        <div class="current-location-banner">
+          <div class="location-badge">📍 現在地</div>
+          <div class="location-content">
+            <h2 id="hud-current-title" class="current-title">-</h2>
+            <a id="btn-open-wiki-external" href="#" target="_blank" rel="noopener noreferrer" class="wiki-external-link" title="Wikipediaの実ページを新しいタブで確認">
+              Wikipediaで開く ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- 通過ルート履歴 -->
+        <div class="history-container">
+          <div class="history-header">
+            <span class="history-label">🚩 通過ルート (History)</span>
+            <span id="history-count" class="history-count">1 記事</span>
+          </div>
+          <div id="history-breadcrumb" class="history-breadcrumb" tabindex="0" aria-label="通過履歴">
+            <!-- パンくずリストを動的生成 -->
+          </div>
+        </div>
+
+        <!-- ゲーム操作ボタン -->
+        <div class="game-actions">
+          <button id="btn-reset-game" class="btn btn-outline" title="この課題を最初からやり直す">
+            🔄 最初からやり直す
+          </button>
+          <button id="btn-change-task" class="btn btn-outline" title="課題選択に戻る">
+            📋 課題を変更
+          </button>
+        </div>
+      </div>
+
+      <!-- リンク一覧カード -->
+      <div class="card links-card">
+        <div class="links-header">
+          <div class="links-title-area">
+            <h3>🔗 記事内リンク一覧</h3>
+            <span id="links-count-badge" class="count-badge">0 件</span>
+          </div>
+
+          <!-- 絞り込みツールバー -->
+          <div class="filter-toolbar">
+            <!-- キーワード検索 -->
+            <div class="search-input-wrapper">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="links-search-input" placeholder="候補リンクを絞り込み検索..." aria-label="候補リンク検索">
+              <button type="button" id="btn-clear-search" class="btn-clear" title="検索クリア">×</button>
+            </div>
+
+            <!-- カテゴリフィルタ -->
+            <div class="category-filters" role="group" aria-label="リンク種別フィルタ">
+              <button class="filter-chip active" data-filter="all">すべて</button>
+              <button class="filter-chip" data-filter="horse">🐎 馬・血統</button>
+              <button class="filter-chip" data-filter="race">🏆 競走・重賞</button>
+              <button class="filter-chip" data-filter="person">👤 人物・関係者</button>
+              <button class="filter-chip" data-filter="other">🏛 その他</button>
+            </div>
+
+            <!-- 表示ソート・上限 -->
+            <div class="view-controls">
+              <label class="control-select-label">
+                並び順:
+                <select id="sort-select">
+                  <option value="score">競馬度優先</option>
+                  <option value="alpha">50音順</option>
+                </select>
+              </label>
+              <label class="control-select-label">
+                表示上限:
+                <select id="limit-select">
+                  <option value="50">50件</option>
+                  <option value="100" selected>100件</option>
+                  <option value="200">200件</option>
+                  <option value="all">全件</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ローディングインジケーター -->
+        <div id="links-loading" class="loading-state hidden">
+          <div class="spinner"></div>
+          <p id="loading-msg">Wikipedia APIからリンクを取得中...</p>
+          <span class="loading-sub">50音偏り防止のため広範囲のリンクを精査しています</span>
+        </div>
+
+        <!-- エラー・空表示 -->
+        <div id="links-empty" class="empty-state hidden">
+          <div class="empty-icon">⚠️</div>
+          <h4 id="empty-title">リンクが見つかりませんでした</h4>
+          <p id="empty-desc">検索条件を変更するか、別のフィルタを選択してください。</p>
+          <button id="btn-retry-fetch" class="btn btn-secondary btn-sm hidden">再試行</button>
+        </div>
+
+        <!-- リンクカードグリッド -->
+        <div id="links-grid" class="links-grid" role="list">
+          <!-- JSでリンクカードを動的生成 -->
+        </div>
+
+        <!-- ページネーション・もっと見る -->
+        <div id="links-more-container" class="more-container hidden">
+          <button id="btn-load-more" class="btn btn-secondary">
+            さらに表示（残り <span id="more-count">0</span> 件）
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- クリアモーダル -->
+  <div id="clear-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="clear-title">
+    <div class="modal-card clear-modal-card">
+      <div class="clear-confetti">🎉</div>
+      <div class="modal-header center">
+        <span class="trophy-icon">🏆</span>
+        <h2 id="clear-title">GOAL CLEAR!!</h2>
+        <p class="clear-subtitle">見事にゴール記事へ到達しました！</p>
+      </div>
+
+      <div class="clear-body">
+        <div class="clear-stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">トータル打数</span>
+            <span id="clear-strokes" class="stat-value highlight">0</span>
+            <span class="stat-sub">ストローク</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">通過記事数</span>
+            <span id="clear-hops" class="stat-value">0</span>
+            <span class="stat-sub">記事</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">クリアランク</span>
+            <span id="clear-rank" class="stat-value rank-text">S</span>
+            <span id="clear-rank-title" class="stat-sub">天才的ルート</span>
+          </div>
+        </div>
+
+        <div class="route-summary-box">
+          <div class="route-header">
+            <span>🏁 達成ルート</span>
+          </div>
+          <div id="clear-route-path" class="clear-route-path">
+            <!-- A ➔ B ➔ C -->
+          </div>
+        </div>
+
+        <div class="share-box">
+          <label for="share-text-area" class="share-label">SNS・クリップボード共有テキスト:</label>
+          <textarea id="share-text-area" class="share-textarea" readonly rows="4"></textarea>
+          <div class="share-actions">
+            <button id="btn-copy-share" class="btn btn-primary">
+              📋 結果をコピー
+            </button>
+            <button id="btn-x-share" class="btn btn-x">
+              <span class="x-icon">𝕏</span> Xでポスト
+            </button>
+          </div>
+          <span id="copy-success-toast" class="copy-toast hidden">コピーしました！</span>
+        </div>
+      </div>
+
+      <div class="modal-footer center">
+        <button id="btn-play-again" class="btn btn-secondary">
+          同じお題でリトライ
+        </button>
+        <button id="btn-new-game" class="btn btn-primary">
+          次の課題に挑戦する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遊び方・ルールモーダル -->
+  <div id="how-to-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="how-to-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="how-to-title">📖 競馬リンクゴルフの遊び方・ルール</h2>
+        <button class="btn-close-modal" data-close="how-to-modal" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body doc-body">
+        <div class="rule-section">
+          <h3>⛳ ゲームの目的</h3>
+          <p>Wikipediaの記事内にあるリンクだけを辿り、スタート記事から指定されたゴール記事まで最小打数（クリック数）で到達するゲームです。</p>
+        </div>
+
+        <div class="rule-section">
+          <h3>🏌️‍♂️ ルール</h3>
+          <ul>
+            <li><strong>1クリック＝1打（Stroke）</strong>: 提示されたリンク先をクリックするごとに打数が1加算されます。</li>
+            <li><strong>ワープ不可</strong>: 検索窓で直接記事へジャンプしたり、ブラウザの「戻る」ボタンで打数を巻き戻すことはできません。</li>
+            <li><strong>ゴール判定</strong>: 現在地がゴール記事と一致した時点でゲームクリアとなります！</li>
+          </ul>
+        </div>
+
+        <div class="rule-section">
+          <h3>🔍 攻略のヒント</h3>
+          <ul>
+            <li><strong>主要ハブを活用</strong>: 「日本中央競馬会 (JRA)」「東京競馬場」「日本ダービー」「サンデーサイレンス」などの巨大ハブ記事を経由すると、一気に多くの名馬・騎手・レースへ展開できます。</li>
+            <li><strong>種別フィルタ</strong>: 画面上部の「馬・血統」「競走・重賞」「人物・関係者」フィルタを活用して目的のリンクを素早く見つけましょう。</li>
+            <li><strong>検索バー</strong>: ページ内のリンク候補をインクリメンタル検索できます。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close="how-to-modal">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ライセンス・データ出典モーダル -->
+  <div id="license-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="license-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="license-title">ℹ️ データ出典およびライセンス情報</h2>
+        <button class="btn-close-modal" data-close="license-modal" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body doc-body">
+        <div class="rule-section">
+          <h3>📚 データ出典</h3>
+          <p>本Webアプリケーションは、<strong>日本語版Wikipedia</strong>（<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener noreferrer">ja.wikipedia.org</a>）が公式に提供するMediaWiki API（<code>https://ja.wikipedia.org/w/api.php</code>）のデータのみを利用して動作しています。</p>
+          <p>外部の競馬データベース（netkeiba、JBIS、JRA公式等）のスクレイピングや画面埋め込み、独自データの転載等は一切行っておりません。</p>
+        </div>
+
+        <div class="rule-section">
+          <h3>⚖️ ライセンス表記</h3>
+          <p>Wikipediaのテキストおよびコンテンツは、クリエイティブ・コモンズ 表示-継承ライセンス 4.0（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>）およびGNU Free Documentation License（GFDL）の下で提供されています。</p>
+          <p>各記事の著作権は、Wikipediaの各執筆者・編集者に帰属します。</p>
+        </div>
+
+        <div class="rule-section">
+          <h3>🔒 プライバシー・保存データ</h3>
+          <p>ゲーム進行状況やAPI通信キャッシュは、ユーザーのブラウザ（ローカルメモリおよび <code>localStorage</code>）内にのみ保存され、外部サーバーへ個人情報やプレイデータが送信されることはありません。</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close="license-modal">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- フッター -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <p class="footer-copy">
+        競馬リンクゴルフ (Thoroughbred Wikipedia Golf) &copy; 2025
+      </p>
+      <p class="footer-disclaimer">
+        データ出典: <a href="https://ja.wikipedia.org/" target="_blank" rel="noopener noreferrer">日本語版Wikipedia</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>）<br>
+        本サービスはファンメイドの非公式ゲームであり、ウィキメディア財団や各競馬関連団体とは関係ありません。
+      </p>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
