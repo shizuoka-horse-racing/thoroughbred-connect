@@ -1440,23 +1440,98 @@ button {
    レスポンシブ
    ========================================================================== */
 
+button,
+select,
+input {
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-gold-bright);
+  outline-offset: 3px;
+}
+
 @media (max-width: 768px) {
+  .header-inner {
+    padding: 10px 14px;
+  }
+
   .app-header .subtitle {
     display: none;
+  }
+
+  .logo-area {
+    gap: 8px;
+  }
+
+  .logo-icon {
+    font-size: 1.7rem;
+  }
+
+  .logo-text h1 {
+    font-size: 1.1rem;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .btn-icon {
+    min-height: 42px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+
+  .app-main {
+    padding: 16px 12px 32px;
+    gap: 16px;
+  }
+
+  .card {
+    padding: 18px 16px;
+    border-radius: 14px;
+  }
+
+  .card-header h2 {
+    font-size: 1.15rem;
+  }
+
+  .section-desc {
+    font-size: 0.88rem;
+  }
+
+  .tab-nav {
+    gap: 2px;
+    margin: 0 -4px 18px;
+    padding: 0 4px;
+  }
+
+  .tab-btn {
+    min-height: 48px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
   }
 
   .form-row {
     flex-direction: column;
     align-items: stretch;
+    gap: 10px;
   }
 
   .form-swap-btn-wrapper {
     padding-bottom: 0;
     display: flex;
     justify-content: center;
+    height: 34px;
   }
 
   .btn-swap {
+    width: 40px;
+    height: 40px;
     transform: rotate(90deg);
   }
 
@@ -1467,18 +1542,288 @@ button {
   .status-top {
     flex-direction: column;
     align-items: stretch;
+    gap: 12px;
+  }
+
+  .target-badges {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .target-item {
+    min-width: 0;
+    padding: 8px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .target-name {
+    max-width: 100%;
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
+  }
+
+  .target-arrow {
+    align-self: center;
   }
 
   .score-display {
     justify-content: space-between;
+    min-height: 52px;
   }
 
   .current-location-banner {
     flex-direction: column;
     align-items: flex-start;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .location-content {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .current-title {
+    font-size: clamp(1.1rem, 5vw, 1.4rem);
+    overflow-wrap: anywhere;
+  }
+
+  .history-container {
+    padding: 10px;
+  }
+
+  .history-breadcrumb {
+    min-height: 40px;
+  }
+
+  .history-item {
+    min-height: 34px;
+    align-items: center;
+  }
+
+  .game-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .game-actions .btn {
+    min-height: 46px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+  }
+
+  .filter-toolbar {
+    gap: 12px;
+  }
+
+  #links-search-input {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .category-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .filter-chip {
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: 0.8rem;
+  }
+
+  .view-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .control-select-label {
+    justify-content: space-between;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .control-select-label select {
+    min-height: 42px;
+    min-width: 0;
+    max-width: 58%;
+    padding: 6px;
+    font-size: 16px;
+  }
+
+  .links-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .link-card {
+    min-height: 64px;
+    padding: 12px;
+  }
+
+  .btn {
+    min-height: 46px;
+  }
+
+  .button-group {
+    gap: 8px;
+  }
+
+  .random-preview {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .random-slot {
+    width: 100%;
+    min-width: 0;
+    min-height: 56px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+
+  .slot-text {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .random-arrow {
+    line-height: 1;
+    transform: rotate(90deg);
+  }
+
+  .button-group.center .btn {
+    width: 100%;
+  }
+
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+  }
+
+  .modal-card {
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 16px;
+  }
+
+  .modal-header,
+  .modal-body {
+    padding: 16px;
+  }
+
+  .modal-header h2 {
+    font-size: 1.05rem;
+    padding-right: 8px;
+  }
+
+  .modal-footer {
+    padding: 12px 16px;
+    flex-wrap: wrap;
   }
 
   .clear-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .stat-box {
+    padding: 10px 4px;
+  }
+
+  .stat-value {
+    font-size: 1.35rem;
+  }
+
+  .stat-label,
+  .stat-sub {
+    font-size: 0.65rem;
+  }
+
+  .share-actions {
+    flex-direction: column;
+  }
+
+  .share-actions .btn {
+    width: 100%;
+  }
+
+  .app-footer {
+    padding: 20px 14px max(20px, env(safe-area-inset-bottom));
+    line-height: 1.7;
+  }
+}
+
+@media (max-width: 420px) {
+  .header-inner {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .logo-area {
+    gap: 6px;
+  }
+
+  .logo-icon {
+    font-size: 1.45rem;
+  }
+
+  .logo-text h1 {
+    font-size: 0.98rem;
+  }
+
+  .btn-icon {
+    gap: 4px;
+    padding: 6px 7px;
+    font-size: 0.74rem;
+  }
+
+  .app-main {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .card {
+    padding: 15px 12px;
+  }
+
+  .tab-btn {
+    padding-right: 8px;
+    padding-left: 8px;
+    font-size: 0.78rem;
+  }
+
+  .game-actions {
     grid-template-columns: 1fr;
+  }
+
+  .view-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .control-select-label select {
+    max-width: 62%;
+  }
+
+  .modal-footer.center .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
